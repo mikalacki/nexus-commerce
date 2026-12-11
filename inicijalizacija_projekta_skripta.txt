@@ -1,0 +1,237 @@
+# ==============================================================================
+# SKRIPTA ZA INICIJALIZACIJU NEXUS E-COMMERCE MONOREPO PROJEKTA
+# Uputstvo: Otvori Terminal u svom projektu (cd ~/Projects/nexus-commerce),
+# nalepi ovaj sadržaj i pritisni Enter.
+# ==============================================================================
+
+set -e
+
+echo "1. Kreiranje strukture foldera..."
+mkdir -p api-spec backend android-app ios-app web-frontend docs/adr .gemini .github/workflows
+
+echo "2. Kreiranje .gitignore fajla..."
+cat << 'EOF' > .gitignore
+.DS_Store
+.idea/
+*.iml
+build/
+.gradle/
+node_modules/
+dist/
+.env
+*.xcuserstate
+DerivedData/
+EOF
+
+echo "3. Kreiranje docker-compose.yml (PostgreSQL 16 + Redis 7)..."
+cat << 'EOF' > docker-compose.yml
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nexus-postgres
+    environment:
+      POSTGRES_DB: nexus_ecommerce
+      POSTGRES_USER: nexus
+      POSTGRES_PASSWORD: nexus_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    container_name: nexus-redis
+    ports:
+      - "6379:6379"
+
+volumes:
+  postgres_data:
+EOF
+
+echo "4. Kreiranje .gemini/styleguide.md za AI Code Review..."
+cat << 'EOF' > .gemini/styleguide.md
+# Nexus E-Commerce Monorepo — AI Code Review & Architecture Styleguide
+
+This repository is a multi-platform E-Commerce portfolio project following **Contract-First (OpenAPI 3.1)** development and strict separation of concerns across all four subprojects.
+
+## 1. General Rules
+- **OpenAPI Source of Truth:** Any change to REST endpoints or DTOs in `backend/` MUST stay synchronized with `api-spec/openapi.yaml`.
+- **Standardized Errors:** All backend error responses must follow **RFC 9457 (`ProblemDetail`)**.
+- **No Hardcoded Secrets:** Flag any hardcoded JWT secrets, passwords, or API keys.
+
+## 2. Backend (`backend/` — Kotlin + Spring Boot 3)
+- **Hexagonal Architecture:** `domain/` must contain pure Kotlin only (no Spring/JPA imports). `application/` depends only on `domain/` and ports.
+- **Dependency Injection:** Always use constructor injection (`private val`).
+- **Concurrency:** Stock deductions must use JPA `@Version` optimistic locking; `POST /orders` must require `Idempotency-Key`.
+
+## 3. Native Android (`android-app/` — Kotlin + Jetpack Compose)
+- **Module Boundaries:** `:feature:*` modules must not depend on each other directly.
+- **UDF / MVI:** Expose immutable `StateFlow<UiState>` and use `Channel` for one-off events.
+- **Security:** Store JWT tokens in EncryptedDataStore / Keystore.
+
+## 4. Native iOS (`ios-app/` — Swift + SwiftUI)
+- **State & Concurrency:** Use `@Observable` macro, `@MainActor` on ViewModels, `async/await`, and `actor` for thread-safe token refresh.
+- **Security:** Store JWT tokens in the iOS Keychain.
+
+## 5. Web Frontend (`web-frontend/` — TypeScript + React)
+- **Feature-Sliced Design (FSD):** Enforce top-to-bottom layer imports (`app` -> `pages` -> `widgets` -> `features` -> `entities` -> `shared`).
+- **Type Safety:** Flag `any`; derive API types from `api-spec/openapi.yaml`.
+EOF
+
+echo "5. Kreiranje glavnog README.md fajla..."
+cat << 'EOF' > README.md
+# Nexus E-Commerce Platform
+
+A full-stack, multi-client E-Commerce system built to demonstrate clean software architecture, contract-first API design, concurrency control, and native cross-platform engineering across **Backend**, **Native Android**, **Native iOS**, and **Web**.
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TB
+    subgraph Clients
+        AND["Native Android App<br/>(Kotlin, Jetpack Compose, Room)"]
+        IOS["Native iOS App<br/>(Swift 6, SwiftUI, Keychain)"]
+        WEB["Web Storefront & Admin<br/>(TypeScript, React, FSD)"]
+    end
+
+    SPEC[("OpenAPI 3.1 Contract<br/>(api-spec/openapi.yaml)")]
+
+    subgraph Backend ["Backend Service (Kotlin + Spring Boot 3)"]
+        API["REST Controllers & Security<br/>(JWT + RFC 9457 ProblemDetail)"]
+        APP["Application UseCases<br/>(Order Checkout, Catalog, Cart)"]
+        DOM["Pure Kotlin Domain<br/>(Hexagonal Core)"]
+    end
+
+    subgraph Infrastructure
+        PG[("PostgreSQL 16<br/>(Flyway Migrations)")]
+        RD[("Redis 7<br/>(Catalog Cache)")]
+    end
+
+    AND & IOS & WEB -->|HTTPS / JSON + Bearer JWT| API
+    SPEC -.->|Codegen / Type Safety| AND & IOS & WEB
+    API --> APP --> DOM
+    APP --> PG
+    APP --> RD
+```
+
+---
+
+## Tech Stack & Architectural Patterns
+
+| Layer | Technologies | Architecture & Key Patterns |
+| :--- | :--- | :--- |
+| **Backend** | Kotlin, Java 21, Spring Boot 3, Spring Security, PostgreSQL 16, Redis 7, Flyway, Testcontainers | **Hexagonal Architecture** (Ports & Adapters), Optimistic Locking (`@Version`), Idempotent Checkout (`Idempotency-Key`), JWT Refresh Rotation, RFC 9457 `ProblemDetail` |
+| **Android** | Kotlin, Jetpack Compose, Material 3, Hilt, Retrofit, Room, Coil, Coroutines/Flow | **Multi-Module Clean Architecture** (`:app`, `:core:*`, `:feature:*`), UDF / MVI (`StateFlow` + `Channel`), Offline-First Catalog |
+| **iOS** | Swift 6, SwiftUI, Swift Concurrency (`async/await`, `actor`), Swift Package Manager, Keychain | **Clean Architecture + MVVM**, `@Observable` macro, Actor-isolated Token Refresh Coalescing, Native `.searchable` & `.sheet` UX |
+| **Web** | TypeScript, React, Vite, TanStack Query, Zustand, Tailwind CSS, shadcn/ui, `openapi-typescript` | **Feature-Sliced Design (FSD)**, Generated OpenAPI Client, Customer Storefront & Admin Inventory/Order Dashboard |
+
+---
+
+## Quick Start (Local Development)
+
+### 1. Start Database & Cache
+```bash
+docker compose up -d
+```
+
+### 2. Run Backend Service
+```bash
+cd backend
+./gradlew bootRun
+```
+- **API Base URL:** `http://localhost:8080/api/v1`
+- **Swagger UI:** `http://localhost:8080/swagger-ui.html`
+- **Default Seed Accounts** (password: `Password123!`):
+  - Admin: `admin@nexuscommerce.dev`
+  - Customer: `kupac@nexuscommerce.dev`
+
+---
+
+## Architecture Decision Records (ADRs)
+
+- [ADR-001: Monorepo with OpenAPI 3.1 Contract-First Development](./docs/adr/001-monorepo-with-openapi-contract.md)
+- [ADR-002: Hexagonal Architecture for the Spring Boot Backend](./docs/adr/002-hexagonal-architecture-backend.md)
+- [ADR-003: Optimistic Locking and Idempotency Keys for Order Checkout](./docs/adr/003-optimistic-locking-and-idempotency.md)
+- [ADR-004: Native Mobile Clients over Cross-Platform Frameworks](./docs/adr/004-native-mobile-clients-over-cross-platform.md)
+EOF
+
+echo "6. Kreiranje ADR dokumenata u docs/adr/..."
+cat << 'EOF' > docs/adr/001-monorepo-with-openapi-contract.md
+# ADR-001: Monorepo with OpenAPI 3.1 Contract-First Development
+
+- **Status:** Accepted
+- **Date:** 2026-12-11
+
+## Context
+The system consists of a Spring Boot backend and three distinct clients (Native Android, Native iOS, and React Web). Maintaining four separate repositories creates synchronization overhead when API contracts evolve.
+
+## Decision
+1. Organize all services, clients, infrastructure configs, and documentation inside a single **monorepo** with scoped GitHub Actions workflows triggered by path filters.
+2. Treat `api-spec/openapi.yaml` as the single source of truth for REST contracts.
+
+## Consequences
+- **Positive:** Atomic cross-platform pull requests, zero contract drift between backend DTOs and client models, and simplified local onboarding.
+- **Negative:** Requires CI path filtering so changes in one client do not trigger unnecessary builds in others.
+EOF
+
+cat << 'EOF' > docs/adr/002-hexagonal-architecture-backend.md
+# ADR-002: Hexagonal Architecture (Ports & Adapters) for Backend
+
+- **Status:** Accepted
+- **Date:** 2026-12-11
+
+## Context
+Traditional layered architectures frequently leak JPA entity annotations and HTTP concerns directly into core business rules.
+
+## Decision
+Structure `backend/` using **Hexagonal Architecture**:
+- `domain/`: Pure Kotlin models and domain exceptions with zero framework dependencies.
+- `application/`: UseCase implementations orchestrating domain logic through incoming and outgoing port interfaces.
+- `infrastructure/`: Adapters for REST controllers, Spring Security, JPA repositories, and Redis caching.
+
+## Consequences
+- **Positive:** Core business rules can be verified with fast, framework-free unit tests.
+- **Negative:** Introduces explicit mapping overhead between domain models and JPA/REST DTOs.
+EOF
+
+cat << 'EOF' > docs/adr/003-optimistic-locking-and-idempotency.md
+# ADR-003: Optimistic Locking and Idempotency Keys for Order Checkout
+
+- **Status:** Accepted
+- **Date:** 2026-12-11
+
+## Context
+Mobile clients experience intermittent connectivity during checkout, causing automatic retries that can create duplicate orders, while concurrent buyers can cause negative inventory.
+
+## Decision
+1. Require a client-generated UUID v4 `Idempotency-Key` header on `POST /api/v1/orders`, enforced via a `UNIQUE` database constraint.
+2. Add a `version` column (`@Version` in JPA) to `products` to enforce **optimistic locking**, returning an RFC 9457 `409 Conflict` if stock changed mid-transaction.
+3. Persist `product_name_snapshot` and `unit_price_snapshot` on `order_items`.
+
+## Consequences
+- **Positive:** Consistent inventory and order records under concurrent load without pessimistic database row locks.
+- **Negative:** Clients must generate and persist a retry-scoped `Idempotency-Key` per checkout attempt.
+EOF
+
+cat << 'EOF' > docs/adr/004-native-mobile-clients-over-cross-platform.md
+# ADR-004: Native Mobile Clients (Jetpack Compose & SwiftUI)
+
+- **Status:** Accepted
+- **Date:** 2026-12-11
+
+## Context
+A primary goal of this portfolio system is demonstrating fluency in platform-specific architectures, concurrency models, and UI toolkits across both major mobile ecosystems.
+
+## Decision
+Build two independent native mobile applications:
+- **Android (`android-app/`):** Multi-module Kotlin project with Jetpack Compose, Hilt, Room, and UDF (`StateFlow` + `Channel`).
+- **iOS (`ios-app/`):** Swift 6 project with SwiftUI, `@Observable` macro, local Swift Package Manager modules, and structured `async/await` concurrency.
+
+## Consequences
+- **Positive:** Showcases idiomatic mastery of both Android and iOS ecosystems.
+- **Negative:** Requires implementing client-side layers twice, mitigated by sharing the OpenAPI 3.1 contract.
+EOF
+
+echo "GOTOVO! Svi folderi, README.md, ADR-ovi, .gemini/styleguide.md i docker-compose.yml su kreirani."

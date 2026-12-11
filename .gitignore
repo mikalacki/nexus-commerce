@@ -1,0 +1,10 @@
+.DS_Store
+.idea/
+*.iml
+build/
+.gradle/
+node_modules/
+dist/
+.env
+*.xcuserstate
+DerivedData/
