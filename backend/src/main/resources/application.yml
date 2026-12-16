@@ -1,0 +1,53 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: nexus-ecommerce-backend
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/nexus_ecommerce
+    username: nexus
+    password: nexus_dev_password
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    locations: classpath:db/migration
+
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 10m
+
+  mvc:
+    problemdetails:
+      enabled: true
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:nexus-super-secret-key-for-local-dev-minimum-256-bits-long-2026}
+    access-token-expiration-ms: 900000
+    refresh-token-expiration-ms: 604800000
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
