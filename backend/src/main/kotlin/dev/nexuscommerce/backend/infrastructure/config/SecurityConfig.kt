@@ -1,4 +1,3 @@
-// backend/src/main/kotlin/dev/nexuscommerce/backend/infrastructure/config/SecurityConfig.kt
 package dev.nexuscommerce.backend.infrastructure.config
 
 import org.springframework.context.annotation.Bean

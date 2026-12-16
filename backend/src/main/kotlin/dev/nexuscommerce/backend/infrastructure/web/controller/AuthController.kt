@@ -1,4 +1,3 @@
-// backend/src/main/kotlin/dev/nexuscommerce/backend/infrastructure/web/controller/AuthController.kt
 package dev.nexuscommerce.backend.infrastructure.web.controller
 
 import dev.nexuscommerce.backend.application.port.incoming.AuthUseCase

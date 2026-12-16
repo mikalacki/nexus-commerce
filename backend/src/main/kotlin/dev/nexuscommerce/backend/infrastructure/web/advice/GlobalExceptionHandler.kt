@@ -57,7 +57,7 @@ class GlobalExceptionHandler {
         ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.message ?: "Domain rule violation").apply {
             title = "Bad Request"
         }
-    // Dodaj u GlobalExceptionHandler.kt
+
     @ExceptionHandler(InvalidCredentialsException::class, InvalidTokenException::class)
     fun handleAuthExceptions(ex: DomainException): ProblemDetail =
         ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.message ?: "Authentication failed").apply {

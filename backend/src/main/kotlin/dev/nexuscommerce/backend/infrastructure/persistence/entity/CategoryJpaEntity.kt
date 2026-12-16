@@ -1,4 +1,3 @@
-// backend/src/main/kotlin/dev/nexuscommerce/backend/infrastructure/persistence/entity/CatalogJpaEntities.kt
 package dev.nexuscommerce.backend.infrastructure.persistence.entity
 
 import dev.nexuscommerce.backend.domain.model.Category

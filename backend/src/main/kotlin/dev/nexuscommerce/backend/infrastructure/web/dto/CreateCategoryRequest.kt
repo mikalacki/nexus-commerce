@@ -1,4 +1,3 @@
-// backend/src/main/kotlin/dev/nexuscommerce/backend/infrastructure/web/dto/CatalogDtos.kt
 package dev.nexuscommerce.backend.infrastructure.web.dto
 
 import dev.nexuscommerce.backend.application.port.incoming.CreateProductCommand

@@ -1,4 +1,3 @@
-// backend/src/main/kotlin/dev/nexuscommerce/backend/infrastructure/config/JwtSecurityAdapters.kt
 package dev.nexuscommerce.backend.infrastructure.config
 
 import dev.nexuscommerce.backend.application.port.outgoing.PasswordHasherPort

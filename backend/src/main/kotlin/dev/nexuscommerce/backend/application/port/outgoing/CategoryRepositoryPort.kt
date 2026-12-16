@@ -1,4 +1,3 @@
-// backend/src/main/kotlin/dev/nexuscommerce/backend/application/port/outgoing/CatalogPorts.kt
 package dev.nexuscommerce.backend.application.port.outgoing
 
 import dev.nexuscommerce.backend.application.port.incoming.PagedResult

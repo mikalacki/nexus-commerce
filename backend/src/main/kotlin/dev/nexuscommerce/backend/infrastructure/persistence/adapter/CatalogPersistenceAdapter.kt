@@ -1,4 +1,3 @@
-// backend/src/main/kotlin/dev/nexuscommerce/backend/infrastructure/persistence/adapter/CatalogPersistenceAdapter.kt
 package dev.nexuscommerce.backend.infrastructure.persistence.adapter
 
 import dev.nexuscommerce.backend.application.port.incoming.PagedResult

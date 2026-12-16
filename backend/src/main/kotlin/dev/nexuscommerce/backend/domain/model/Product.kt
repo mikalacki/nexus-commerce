@@ -1,4 +1,3 @@
-// backend/src/main/kotlin/dev/nexuscommerce/backend/domain/model/Product.kt
 package dev.nexuscommerce.backend.domain.model
 
 import java.math.BigDecimal

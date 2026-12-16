@@ -1,4 +1,3 @@
-// backend/src/main/kotlin/dev/nexuscommerce/backend/infrastructure/config/JwtAuthenticationFilter.kt
 package dev.nexuscommerce.backend.infrastructure.config
 
 import jakarta.servlet.FilterChain

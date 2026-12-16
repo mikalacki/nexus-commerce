@@ -1,4 +1,3 @@
-// backend/src/main/kotlin/dev/nexuscommerce/backend/infrastructure/config/RedisCacheConfig.kt
 package dev.nexuscommerce.backend.infrastructure.config
 
 import com.fasterxml.jackson.annotation.JsonTypeInfo

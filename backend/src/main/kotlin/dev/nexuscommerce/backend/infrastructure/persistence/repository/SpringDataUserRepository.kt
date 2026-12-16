@@ -1,4 +1,3 @@
-// backend/src/main/kotlin/dev/nexuscommerce/backend/infrastructure/persistence/repository/AuthJpaRepositories.kt
 package dev.nexuscommerce.backend.infrastructure.persistence.repository
 
 import dev.nexuscommerce.backend.infrastructure.persistence.entity.RefreshTokenJpaEntity

@@ -1,4 +1,3 @@
-// backend/src/main/kotlin/dev/nexuscommerce/backend/application/service/CatalogService.kt
 package dev.nexuscommerce.backend.application.service
 
 import dev.nexuscommerce.backend.application.port.incoming.*
