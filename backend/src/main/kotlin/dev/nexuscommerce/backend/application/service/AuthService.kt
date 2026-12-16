@@ -41,8 +41,7 @@ class AuthService(
     @Transactional
     override fun login(email: String, rawPassword: String): AuthTokens {
         val normalizedEmail = email.trim().lowercase()
-        val user = userRepository.findByEmail(normalizedEmail)
-            ?: throw InvalidCredentialsException()
+        val user = userRepository.findByEmail(normalizedEmail) ?: throw InvalidCredentialsException()
 
         if (!passwordHasher.matches(rawPassword, user.passwordHash)) {
             throw InvalidCredentialsException()
@@ -54,11 +53,11 @@ class AuthService(
     @Transactional
     override fun refresh(rawRefreshToken: String): AuthTokens {
         val tokenHash = tokenProvider.hashToken(rawRefreshToken)
-        val storedToken = refreshTokenRepository.findByTokenHash(tokenHash)
-            ?: throw InvalidTokenException("Refresh token not found")
+        val storedToken =
+            refreshTokenRepository.findByTokenHash(tokenHash) ?: throw InvalidTokenException("Refresh token not found")
 
         if (storedToken.revoked) {
-            // Detektovana ponovna upotreba poništenog tokena -> obori sve sesije korisnika
+            // Detected reuse of a revoked token -> invalidate all user sessions
             refreshTokenRepository.revokeAllForUser(storedToken.userId)
             throw InvalidTokenException("Refresh token was already revoked. All sessions terminated.")
         }
@@ -67,7 +66,7 @@ class AuthService(
             throw InvalidTokenException("Refresh token has expired")
         }
 
-        // Poništi stari token (Rotacija)
+        // Revoke the old token (rotation)
         refreshTokenRepository.save(storedToken.copy(revoked = true))
 
         val user = userRepository.findById(storedToken.userId)
@@ -89,9 +88,7 @@ class AuthService(
         refreshTokenRepository.save(refreshTokenEntity)
 
         return AuthTokens(
-            accessToken = accessToken,
-            refreshToken = rawRefresh,
-            user = user
+            accessToken = accessToken, refreshToken = rawRefresh, user = user
         )
     }
 }

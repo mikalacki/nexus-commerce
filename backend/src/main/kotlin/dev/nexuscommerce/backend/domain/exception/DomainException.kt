@@ -14,7 +14,9 @@ class DuplicateIdempotencyKeyException(key: String) :
 class UnauthorizedActionException(message: String) : DomainException(message)
 class InvalidCredentialsException(message: String = "Invalid email or password") : DomainException(message)
 class InvalidTokenException(message: String = "Invalid or expired token") : DomainException(message)
-class DuplicateEmailException(email: String) :
-    DomainException("Email '$email' is already registered")
+class DuplicateEmailException(email: String) : DomainException("Email '$email' is already registered")
+
 class DuplicateResourceException(resource: String, identifier: String) :
     DomainException("$resource already exists with identifier: $identifier")
+
+class EmptyCartException : DomainException("Cannot checkout with an empty shopping cart")

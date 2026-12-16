@@ -112,7 +112,7 @@ class CatalogService(
     @Transactional
     override fun deleteProduct(id: UUID) {
         val existing = productRepository.findById(id) ?: throw ResourceNotFoundException("Product", id)
-        // Soft-delete da bi istorijske porudžbine ostale validne
+        // Soft-delete to keep historical orders valid
         productRepository.save(existing.copy(isActive = false, updatedAt = Instant.now()))
     }
 }
