@@ -17,3 +17,6 @@ class InvalidCredentialsException(message: String = "Invalid email or password")
 class InvalidTokenException(message: String = "Invalid or expired token") : DomainException(message)
 class DuplicateEmailException(email: String) :
     DomainException("Email '$email' is already registered")
+// Dodaj u DomainException.kt
+class DuplicateResourceException(resource: String, identifier: String) :
+    DomainException("$resource already exists with identifier: $identifier")
