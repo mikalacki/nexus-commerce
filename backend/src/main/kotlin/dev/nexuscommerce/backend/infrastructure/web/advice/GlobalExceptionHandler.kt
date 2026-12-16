@@ -9,6 +9,8 @@ import dev.nexuscommerce.backend.domain.exception.UnauthorizedActionException
 import org.springframework.dao.OptimisticLockingFailureException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
+import org.springframework.http.ResponseEntity
+import org.springframework.orm.ObjectOptimisticLockingFailureException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
@@ -63,5 +65,18 @@ class GlobalExceptionHandler {
         ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, ex.message ?: "Authentication failed").apply {
             title = "Unauthorized"
         }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException::class)
+    fun handleOptimisticLock(
+        ex: ObjectOptimisticLockingFailureException
+    ): ResponseEntity<ProblemDetail> {
+        val problem = ProblemDetail.forStatusAndDetail(
+            HttpStatus.CONFLICT,
+            "The item stock was updated by another transaction. Please retry."
+        )
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(problem)
+    }
+
+
 
 }
