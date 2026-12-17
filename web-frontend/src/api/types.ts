@@ -63,8 +63,19 @@ export interface CheckoutRequest {
   shippingAddress: ShippingAddress;
 }
 
+export interface OrderItem {
+  productId?: string;
+  productName: string;
+  unitPrice: number;
+  quantity: number;
+  subtotal?: number;
+}
+
 export interface OrderResponse {
+  id?: string;
   orderNumber: string;
   status: string;
   totalAmount?: number;
+  createdAt?: string;
+  items?: OrderItem[];
 }

@@ -12,3 +12,11 @@ export async function checkoutOrder(
   });
   return data;
 }
+
+export async function fetchMyOrders(): Promise<OrderResponse[]> {
+  const { data } = await apiClient.get<OrderResponse[] | { items: OrderResponse[] }>('/orders');
+  if (Array.isArray(data)) {
+    return data;
+  }
+  return data.items ?? [];
+}

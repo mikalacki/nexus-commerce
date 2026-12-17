@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import axios from 'axios';
+import { X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 interface AuthModalProps {
@@ -39,53 +40,32 @@ export function AuthModal({ onClose }: AuthModalProps) {
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(15, 23, 42, 0.5)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 50,
-      }}
-    >
-      <div
-        style={{
-          background: '#fff',
-          borderRadius: '12px',
-          padding: '1.5rem',
-          width: '100%',
-          maxWidth: '400px',
-          boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h2 style={{ margin: 0 }}>{mode === 'login' ? 'Sign In' : 'Create Account'}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-slate-900">
+            {mode === 'login' ? 'Sign In' : 'Create Account'}
+          </h2>
           <button
             onClick={onClose}
-            style={{ background: 'none', border: 'none', fontSize: '1.25rem', cursor: 'pointer' }}
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           >
-            ✕
+            <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+        <div className="mb-5 grid grid-cols-2 gap-2 rounded-lg bg-slate-100 p-1">
           <button
             type="button"
             onClick={() => {
               setMode('login');
               setError(null);
             }}
-            style={{
-              flex: 1,
-              padding: '0.5rem',
-              borderRadius: '6px',
-              border: '1px solid #cbd5e1',
-              background: mode === 'login' ? '#0f172a' : '#fff',
-              color: mode === 'login' ? '#fff' : '#0f172a',
-              cursor: 'pointer',
-            }}
+            className={`rounded-md py-2 text-sm font-medium transition ${
+              mode === 'login'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
             Login
           </button>
@@ -95,27 +75,23 @@ export function AuthModal({ onClose }: AuthModalProps) {
               setMode('register');
               setError(null);
             }}
-            style={{
-              flex: 1,
-              padding: '0.5rem',
-              borderRadius: '6px',
-              border: '1px solid #cbd5e1',
-              background: mode === 'register' ? '#0f172a' : '#fff',
-              color: mode === 'register' ? '#fff' : '#0f172a',
-              cursor: 'pointer',
-            }}
+            className={`rounded-md py-2 text-sm font-medium transition ${
+              mode === 'register'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
             Register
           </button>
         </div>
 
         {error && (
-          <div style={{ color: '#b91c1c', background: '#fef2f2', padding: '0.5rem 0.75rem', borderRadius: '6px', marginBottom: '1rem', fontSize: '0.9rem' }}>
+          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
             {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           {mode === 'register' && (
             <input
               type="text"
@@ -123,7 +99,7 @@ export function AuthModal({ onClose }: AuthModalProps) {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               required
-              style={{ padding: '0.6rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+              className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
             />
           )}
           <input
@@ -132,7 +108,7 @@ export function AuthModal({ onClose }: AuthModalProps) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            style={{ padding: '0.6rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
           />
           <input
             type="password"
@@ -141,21 +117,12 @@ export function AuthModal({ onClose }: AuthModalProps) {
             onChange={(e) => setPassword(e.target.value)}
             required
             minLength={8}
-            style={{ padding: '0.6rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
           />
           <button
             type="submit"
             disabled={submitting}
-            style={{
-              marginTop: '0.5rem',
-              padding: '0.65rem',
-              borderRadius: '6px',
-              border: 'none',
-              background: '#2563eb',
-              color: '#fff',
-              fontWeight: 600,
-              cursor: submitting ? 'not-allowed' : 'pointer',
-            }}
+            className="mt-2 rounded-lg bg-slate-900 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Register'}
           </button>

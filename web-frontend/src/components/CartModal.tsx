@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import axios from 'axios';
+import { CheckCircle2, Trash2, X } from 'lucide-react';
 import { checkoutOrder } from '../api/orders';
 import type { CartResponse, OrderResponse } from '../api/types';
 
@@ -53,124 +54,81 @@ export function CartModal({ cart, onClose, onRemoveItem, onCheckoutSuccess }: Ca
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        background: 'rgba(15, 23, 42, 0.5)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 50,
-        padding: '1rem',
-      }}
-    >
-      <div
-        style={{
-          background: '#fff',
-          borderRadius: '12px',
-          padding: '1.5rem',
-          width: '100%',
-          maxWidth: '480px',
-          maxHeight: '90vh',
-          overflowY: 'auto',
-          boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)',
-        }}
-      >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-          <h2 style={{ margin: 0 }}>Shopping Cart</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+      <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-slate-900">Shopping Cart</h2>
           <button
             onClick={onClose}
-            style={{ background: 'none', border: 'none', fontSize: '1.25rem', cursor: 'pointer' }}
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           >
-            ✕
+            <X className="h-5 w-5" />
           </button>
         </div>
 
         {order ? (
-          <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', padding: '1rem' }}>
-            <h3 style={{ margin: '0 0 0.5rem', color: '#166534' }}>Order Confirmed!</h3>
-            <p style={{ margin: '0.25rem 0' }}>
-              Order Number: <strong>{order.orderNumber}</strong>
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 text-center">
+            <CheckCircle2 className="mx-auto mb-2 h-10 w-10 text-emerald-600" />
+            <h3 className="text-lg font-semibold text-emerald-900">Order Confirmed!</h3>
+            <p className="mt-2 text-sm text-emerald-800">
+              Order Number: <span className="font-mono font-semibold">{order.orderNumber}</span>
             </p>
-            <p style={{ margin: '0.25rem 0' }}>
-              Status: <strong>{order.status}</strong>
+            <p className="text-sm text-emerald-800">
+              Status: <span className="font-semibold">{order.status}</span>
             </p>
             <button
               onClick={onClose}
-              style={{
-                marginTop: '1rem',
-                padding: '0.5rem 1rem',
-                borderRadius: '6px',
-                border: 'none',
-                background: '#16a34a',
-                color: '#fff',
-                cursor: 'pointer',
-              }}
+              className="mt-4 rounded-lg bg-emerald-600 px-5 py-2 text-sm font-medium text-white hover:bg-emerald-700"
             >
               Continue Shopping
             </button>
           </div>
         ) : !cart || cart.items.length === 0 ? (
-          <p style={{ color: '#475569' }}>Your cart is empty.</p>
+          <p className="py-8 text-center text-sm text-slate-500">Your cart is empty.</p>
         ) : (
           <>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1rem' }}>
+            <div className="mb-5 divide-y divide-slate-200">
               {cart.items.map((item) => (
-                <div
-                  key={item.productId}
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    borderBottom: '1px solid #e2e8f0',
-                    paddingBottom: '0.5rem',
-                  }}
-                >
+                <div key={item.productId} className="flex items-center justify-between py-3">
                   <div>
-                    <div style={{ fontWeight: 600 }}>{item.productName}</div>
-                    <div style={{ fontSize: '0.85rem', color: '#64748b' }}>
+                    <div className="font-medium text-slate-900">{item.productName}</div>
+                    <div className="text-xs text-slate-500">
                       {item.quantity} × €{item.unitPrice.toFixed(2)}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <span style={{ fontWeight: 600 }}>€{item.subtotal.toFixed(2)}</span>
+                  <div className="flex items-center gap-3">
+                    <span className="font-semibold text-slate-900">€{item.subtotal.toFixed(2)}</span>
                     <button
                       onClick={() => onRemoveItem(item.productId)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: '#dc2626',
-                        cursor: 'pointer',
-                        fontSize: '0.85rem',
-                      }}
+                      title="Remove item"
+                      className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600"
                     >
-                      Remove
+                      <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
               ))}
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700, fontSize: '1.05rem' }}>
+              <div className="flex items-center justify-between pt-3 text-base font-bold text-slate-900">
                 <span>Total</span>
                 <span>€{cart.totalAmount.toFixed(2)}</span>
               </div>
             </div>
 
             {error && (
-              <div style={{ color: '#b91c1c', background: '#fef2f2', padding: '0.5rem 0.75rem', borderRadius: '6px', marginBottom: '1rem', fontSize: '0.9rem' }}>
+              <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
                 {error}
               </div>
             )}
 
-            <form onSubmit={handleCheckout} style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
-              <h3 style={{ margin: '0.5rem 0 0.25rem', fontSize: '1rem' }}>Shipping Address</h3>
+            <form onSubmit={handleCheckout} className="flex flex-col gap-2.5">
+              <h3 className="text-sm font-semibold text-slate-900">Shipping Address</h3>
               <input
                 type="text"
                 placeholder="Full Name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
-                style={{ padding: '0.55rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
               />
               <input
                 type="text"
@@ -178,34 +136,34 @@ export function CartModal({ cart, onClose, onRemoveItem, onCheckoutSuccess }: Ca
                 value={street}
                 onChange={(e) => setStreet(e.target.value)}
                 required
-                style={{ padding: '0.55rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
               />
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <div className="grid grid-cols-3 gap-2">
                 <input
                   type="text"
                   placeholder="City"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
                   required
-                  style={{ flex: 2, padding: '0.55rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                  className="col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
                 />
                 <input
                   type="text"
-                  placeholder="Postal Code"
+                  placeholder="Postal"
                   value={postalCode}
                   onChange={(e) => setPostalCode(e.target.value)}
                   required
-                  style={{ flex: 1, padding: '0.55rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
                 />
               </div>
-              <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <div className="grid grid-cols-3 gap-2">
                 <input
                   type="text"
-                  placeholder="Country (e.g. RS)"
+                  placeholder="RS"
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
                   required
-                  style={{ flex: 1, padding: '0.55rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
                 />
                 <input
                   type="text"
@@ -213,22 +171,13 @@ export function CartModal({ cart, onClose, onRemoveItem, onCheckoutSuccess }: Ca
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   required
-                  style={{ flex: 2, padding: '0.55rem', borderRadius: '6px', border: '1px solid #cbd5e1' }}
+                  className="col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={submitting}
-                style={{
-                  marginTop: '0.5rem',
-                  padding: '0.7rem',
-                  borderRadius: '6px',
-                  border: 'none',
-                  background: '#2563eb',
-                  color: '#fff',
-                  fontWeight: 600,
-                  cursor: submitting ? 'not-allowed' : 'pointer',
-                }}
+                className="mt-2 rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {submitting ? 'Processing order...' : `Place Order (€${cart.totalAmount.toFixed(2)})`}
               </button>
